@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Döviz Kurları | Premium Terminal{% endblock %}
+
+{% block content %}
+<header class="app-header">
+    <h1>TCMB Kur Terminali</h1>
+    <p>Resmi döviz kurlarını anlık veya geçmişe dönük sorgulayın.</p>
+</header>
+
+<section class="control-panel glass-panel">
+    <form method="POST" action="/" class="date-form">
+    <div class="input-group">
+        <label for="target_date">İşlem Tarihi</label>
+        <input type="date" id="target_date" name="target_date" value="{{ selected_date }}" required>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" class="btn-glow">Kurları Getir</button>  
+        {% if rates %}
+        <button type="submit" formaction="/download-excel" class="btn-glow" style="background: linear-gradient(45deg, #27ae60, #2ecc71);">
+            Excel İndir
+        </button>
+        {% endif %}
+    </div>
+</form>
+    <div class="search-wrapper">
+        <input type="text" id="searchInput" placeholder="Döviz Kodu Ara (Örn: USD)...">
+        <span class="search-icon">⌕</span>
+    </div>
+</section>
+
+{% if source_info %}
+    <div class="status-badge {{ 'cache-hit' if 'Yerel' in source_info else 'cache-miss' }}">
+        <span class="indicator"></span>
+        {{ source_info }}
+    </div>
+{% endif %}
+
+{% if error %}
+    <div class="alert glass-panel error">
+        <p>⚠️ {{ error }}</p>
+    </div>
+{% elif rates %}
+    <div class="table-responsive glass-panel">
+        <table id="ratesTable">
+            <thead>
+                <tr>
+                    <th data-type="string">Kod <span>↕</span></th>
+                    <th data-type="string">Birim Adı <span>↕</span></th>
+                    <th data-type="number">Alış (₺) <span>↕</span></th>
+                    <th data-type="number">Satış (₺) <span>↕</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rate in rates %}
+                <tr>
+                    <td class="highlight-code">{{ rate.code }}</td>
+                    <td>{{ rate.name }}</td>
+                    <td class="value">{{ "%.4f"|format(rate.buying) }}</td>
+                    <td class="value">{{ "%.4f"|format(rate.selling) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

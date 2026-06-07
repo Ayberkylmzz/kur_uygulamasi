@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Kur Grafiği | BAY Dynamics{% endblock %}
+
+{% block content %}
+<header class="app-header">
+    <h1>Kur Değişim Analizi</h1>
+    <p>Belirli bir tarih aralığında döviz kurlarının hareketini inceleyin.</p>
+</header>
+
+<section class="control-panel glass-panel">
+    <form method="POST" action="/chart" class="date-form" style="width: 100%; justify-content: space-between;">
+        
+        <div class="input-group">
+            <label>Para Birimi</label>
+            <select name="currency" required style="background: rgba(0,0,0,0.2); color: white; padding: 0.75rem; border: 1px solid var(--glass-border); border-radius: 8px;">
+                {% for c in currencies %}
+                <option value="{{ c }}" style="color: black;" {% if c == selected_currency %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="input-group">
+            <label>Başlangıç Tarihi</label>
+            <input type="date" name="start_date" required>
+        </div>
+
+        <div class="input-group">
+            <label>Bitiş Tarihi</label>
+            <input type="date" name="end_date" required>
+        </div>
+
+        <button type="submit" class="btn-glow">Grafiği Çiz</button>
+    </form>
+</section>
+
+{% if data %}
+<div class="glass-panel" style="padding: 2rem; margin-top: 2rem;">
+    <canvas id="exchangeChart"></canvas>
+</div>
+
+<script id="chartData" type="application/json">
+    {{ data | tojson }}
+</script>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/chart.config.js') }}"></script>
+{% endblock %}
